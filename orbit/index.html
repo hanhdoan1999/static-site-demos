@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbit Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: confident, crafted, a little futuristic
+   IDEA: an observatory window — one glowing object orbiting in deep space
+   PICTURE: live WebGL torus knot with orbiting particles, follows the cursor
+   COLOUR+TYPE: space ink #07090f / copper #ff7a45 / ice #9ad7ff; Unbounded + Manrope
+   LAYOUT: full-screen 3D hero, then glass panels on the dark field */
+:root{color-scheme:dark;--bg:#07090f;--ink:#eef1f7;--soft:#9aa3b5;--line:#1c2233;--cu:#ff7a45;--ice:#9ad7ff;--glass:#ffffff0a}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+a{color:inherit}.wrap{max-width:1200px;margin:0 auto;padding:0 max(5vw,18px)}.band{padding:clamp(60px,9vw,130px) 0}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 26px;border-radius:999px;background:var(--cu);color:#140803;font-weight:700;text-decoration:none;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px #ff7a4555}.btn.ghost{background:transparent;color:var(--ink);border:1px solid #ffffff33}.btn.ghost:hover{box-shadow:0 10px 30px #9ad7ff33}
+.rv{opacity:0;transform:translateY(30px);transition:opacity 1s,transform 1s}.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:fixed;inset:0 0 auto;z-index:20;backdrop-filter:blur(14px);background:#07090fb3;border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+.logo{font:700 18px Unbounded,sans-serif;text-decoration:none;display:flex;align-items:center;gap:10px}
+.logo i{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,var(--cu));box-shadow:0 0 14px var(--cu)}
+.nav ul{display:flex;gap:30px;list-style:none;margin:0;padding:0;font-size:15px;color:var(--soft)}.nav ul a{text-decoration:none}.nav ul a:hover{color:var(--ink)}
+@media(max-width:760px){.nav ul{display:none}}
+</style>
+<nav class="nav"><div class="wrap"><a class="logo" href="#top"><i></i>orbit</a><ul><li><a href="#services">Services</a></li><li><a href="#work">Work</a></li><li><a href="#process">Process</a></li><li><a href="#contact">Contact</a></li></ul></div></nav>
+
+<style>
+.hero{position:relative;min-height:100svh;display:grid;align-items:center;overflow:hidden;background:radial-gradient(60% 60% at 70% 45%,#1a2240 0%,transparent 70%),var(--bg)}
+#gl{position:absolute;inset:0;width:100%;height:100%}
+.fallback{position:absolute;right:8%;top:50%;width:min(44vw,460px);aspect-ratio:1;transform:translateY(-50%);border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff 0,var(--cu) 22%,#5b2a8a00 70%),radial-gradient(circle at 70% 70%,var(--ice),transparent 60%);filter:blur(2px);opacity:.8}
+.hero .wrap{position:relative;width:100%;pointer-events:none}.hero .wrap *{pointer-events:auto}
+.hero h1{font-size:clamp(44px,7.4vw,98px);max-width:11ch}
+.hero h1 span{background:linear-gradient(90deg,var(--cu),var(--ice));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{max-width:42ch;color:var(--soft);font-size:19px;margin:24px 0 34px}
+.row{display:flex;gap:14px;flex-wrap:wrap}
+.hint{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);font-size:13px;color:var(--soft)}
+@media(max-width:700px){.hero{align-items:end;padding-bottom:90px}.hero p{font-size:17px}}
+</style>
+<header class="hero" id="top">
+  <div class="fallback" id="fb"></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <h1 class="rv">We build websites that feel <span>alive</span></h1>
+    <p class="rv">Orbit is a small web studio for brands that want more than a template: fast static sites, 3D moments and motion that makes people stop scrolling.</p>
+    <div class="row rv"><a class="btn" href="#contact">Start a project →</a><a class="btn ghost" href="#work">See our work</a></div>
+  </div>
+  <span class="hint">Move your cursor · demo website, fictional studio</span>
+</header>
+
+<style>
+.svc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;perspective:1000px}
+.ttl{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:46px}
+.ttl h2{font-size:clamp(32px,4.6vw,56px);max-width:14ch}.ttl p{max-width:40ch;color:var(--soft);margin:0}
+.tile{position:relative;padding:30px;border-radius:22px;background:var(--glass);border:1px solid var(--line);transform-style:preserve-3d;transition:transform .25s ease;min-height:280px}
+.tile::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(400px circle at var(--mx,50%) var(--my,0%),#ff7a4522,transparent 40%);pointer-events:none}
+.tile .ico{width:56px;height:56px;margin-bottom:60px;transform:translateZ(40px)}
+.tile h3{font-size:22px;margin-bottom:10px;transform:translateZ(30px)}.tile p{margin:0;color:var(--soft);transform:translateZ(20px)}
+@media(max-width:900px){.svc{grid-template-columns:minmax(0,1fr)}.tile{min-height:0}.tile .ico{margin-bottom:28px}}
+</style>
+<section class="band" id="services"><div class="wrap">
+  <div class="ttl"><h2 class="rv">What we make</h2><p class="rv">Everything ships as clean HTML, CSS and JavaScript in one folder — upload it to any host.</p></div>
+  <div class="svc" id="svc"></div>
+</div></section>
+
+<style>
+.work{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.proj{border-radius:22px;overflow:hidden;border:1px solid var(--line);background:var(--glass);text-decoration:none;display:block;transition:transform .3s}
+.proj:hover{transform:translateY(-6px)}
+.shot{aspect-ratio:16/10;display:grid;place-items:center;font-size:13px;color:#ffffffb3;position:relative;overflow:hidden}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s}.proj:hover .shot img{transform:scale(1.06)}
+.shot::after{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent,#ffffff14,transparent 30%);animation:sw 8s linear infinite}@keyframes sw{to{transform:rotate(360deg)}}
+.proj .meta{display:flex;justify-content:space-between;gap:12px;padding:20px 22px}.proj h3{font-size:19px}.proj span{color:var(--soft);font-size:15px;white-space:nowrap}
+@media(max-width:760px){.work{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="work" style="padding-top:0"><div class="wrap">
+  <div class="ttl"><h2 class="rv">Selected work</h2><p class="rv">Project names are sample content.</p></div>
+  <div class="work" id="workg"></div>
+</div></section>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:1px solid var(--line);counter-reset:s}
+.step{padding:30px 24px 10px 0}.step b{display:block;font:700 15px Unbounded,sans-serif;color:var(--cu);margin-bottom:14px}
+.step h3{font-size:20px;margin-bottom:8px}.step p{color:var(--soft);margin:0;font-size:16px}
+@media(max-width:860px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.steps{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="process" style="padding-top:0"><div class="wrap">
+  <div class="ttl"><h2 class="rv">How it works</h2><p class="rv">Most static sites go live in 3–5 days after we receive your content.</p></div>
+  <div class="steps" id="steps"></div>
+</div></section>
+
+<style>
+.contact{margin:0 max(5vw,18px) clamp(40px,6vw,80px);border-radius:32px;padding:clamp(44px,7vw,100px) clamp(22px,5vw,70px);background:radial-gradient(80% 120% at 100% 0%,#ff7a4555,transparent 60%),radial-gradient(80% 120% at 0% 100%,#9ad7ff33,transparent 60%),#0e1220;border:1px solid var(--line);text-align:center}
+.contact h2{font-size:clamp(34px,5.6vw,70px);max-width:15ch;margin:0 auto 20px}.contact p{color:var(--soft);max-width:46ch;margin:0 auto 34px}
+.contact .row{justify-content:center}
+footer{color:var(--soft);font-size:14px}footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-bottom:30px}
+</style>
+<section class="contact" id="contact">
+  <h2 class="rv">Got a launch date? Let's hit it.</h2>
+  <p class="rv">Send us your idea and content on WhatsApp or Telegram. You'll get a quote and timeline the same day.</p>
+  <div class="row rv"><a class="btn" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp</a><a class="btn ghost" href="https://t.me/" target="_blank" rel="noopener">Telegram</a></div>
+</section>
+<footer><div class="wrap"><span>© Orbit Studio</span><span>Demo website · fictional studio · Photos: Unsplash</span></div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const ico={
+ web:'<svg viewBox="0 0 56 56"><rect x="4" y="10" width="48" height="36" rx="8" fill="none" stroke="#ff7a45" stroke-width="3"/><path d="M4 20h48" stroke="#ff7a45" stroke-width="3"/><circle cx="12" cy="15" r="2" fill="#9ad7ff"/><circle cx="19" cy="15" r="2" fill="#9ad7ff"/></svg>',
+ cube:'<svg viewBox="0 0 56 56"><path d="M28 6 50 18v22L28 52 6 40V18z" fill="none" stroke="#9ad7ff" stroke-width="3"/><path d="M6 18l22 12 22-12M28 30v22" stroke="#9ad7ff" stroke-width="3" fill="none"/></svg>',
+ bolt:'<svg viewBox="0 0 56 56"><path d="M32 4 10 32h16l-4 20 24-30H30z" fill="none" stroke="#ff7a45" stroke-width="3" stroke-linejoin="round"/></svg>'};
+const svc=[["web","Static websites","Landing pages and multi-page sites in pure HTML. Loads in under a second, costs nothing to host."],["cube","3D & motion","WebGL scenes, scroll animation and micro-interactions that make a brand memorable."],["bolt","Fast turnaround","Fixed quote, daily preview links and same-day changes until you're happy."]];
+document.getElementById('svc').innerHTML=svc.map(s=>`<article class="tile rv"><div class="ico">${ico[s[0]]}</div><h3>${s[1]}</h3><p>${s[2]}</p></article>`).join('');
+document.querySelectorAll('.tile').forEach(t=>{
+ t.addEventListener('pointermove',e=>{const r=t.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;t.style.transform=`rotateY(${(x-.5)*14}deg) rotateX(${(.5-y)*14}deg)`;t.style.setProperty('--mx',x*100+'%');t.style.setProperty('--my',y*100+'%')});
+ t.addEventListener('pointerleave',()=>{t.style.transform=''})});
+const work=[["Lumen Coffee","Landing page","linear-gradient(135deg,#3a2416,#c8773f)","1545418314-7ce0b9b53901"],["Kite Surf Hua Hin","Multi-page site","linear-gradient(135deg,#0b3c5d,#5fc2d9)","1778688326440-eb47d799998e"],["Nova Skincare","Product launch · 3D","linear-gradient(135deg,#2a1838,#ff7a45)","1781344116880-029945a42b75"],["Baan Yoga","Booking site","linear-gradient(135deg,#1d2b22,#9ad7ff)","1761971975724-31001b4de0bf"]];
+document.getElementById('workg').innerHTML=work.map(w=>`<a class="proj rv" href="#contact"><div class="shot" style="background:${w[2]}">Screenshot / video placeholder<img src="https://images.unsplash.com/photo-${w[3]}?auto=format&fit=crop&w=1000&q=75" alt="${w[0]}" loading="lazy" onerror="this.remove()"></div><div class="meta"><h3>${w[0]}</h3><span>${w[1]}</span></div></a>`).join('');
+const steps=[["Brief","You send content, images and a site you like."],["Design","A live preview link within 24 hours."],["Refine","Your feedback applied the same day, as many rounds as needed."],["Launch","One folder of files, ready for your host."]];
+document.getElementById('steps').innerHTML=steps.map((s,i)=>`<div class="step rv"><b>0${i+1}</b><h3>${s[0]}</h3><p>${s[1]}</p></div>`).join('');
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+
+const cv=document.getElementById('gl');
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+try{
+ if(!window.THREE)throw 0;
+ const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+ R.setPixelRatio(Math.min(devicePixelRatio,2));
+ const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(45,1,.1,100);C.position.z=9;
+ const g=new THREE.Group();S.add(g);
+ const knot=new THREE.Mesh(new THREE.TorusKnotGeometry(1.5,.48,260,40),new THREE.MeshStandardMaterial({color:0xffffff,metalness:.85,roughness:.22}));
+ g.add(knot);
+ const wire=new THREE.Mesh(new THREE.IcosahedronGeometry(2.9,1),new THREE.MeshBasicMaterial({color:0x9ad7ff,wireframe:true,transparent:true,opacity:.12}));
+ g.add(wire);
+ const N=1400,pos=new Float32Array(N*3);
+ for(let i=0;i<N;i++){const r=3.4+Math.random()*2.4,a=Math.random()*Math.PI*2,y=(Math.random()-.5)*1.6;pos.set([Math.cos(a)*r,y,Math.sin(a)*r],i*3)}
+ const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+ const ring=new THREE.Points(pg,new THREE.PointsMaterial({color:0xffb08a,size:.035,transparent:true,opacity:.85}));
+ ring.rotation.x=.45;g.add(ring);
+ S.add(new THREE.AmbientLight(0x223355,.6));
+ const l1=new THREE.PointLight(0xff7a45,3.2,30);l1.position.set(4,3,5);S.add(l1);
+ const l2=new THREE.PointLight(0x9ad7ff,2.6,30);l2.position.set(-5,-2,3);S.add(l2);
+ const l3=new THREE.DirectionalLight(0xffffff,.5);l3.position.set(0,5,5);S.add(l3);
+ let mx=0,my=0,tx=0,ty=0;
+ addEventListener('pointermove',e=>{tx=(e.clientX/innerWidth-.5);ty=(e.clientY/innerHeight-.5)},{passive:true});
+ const size=()=>{const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();const narrow=w<700;g.position.set(narrow?0:2.6,narrow?1.4:0,0);g.scale.setScalar(narrow?.7:1)};
+ const ro=new ResizeObserver(size);ro.observe(cv);size();
+ document.getElementById('fb').style.display='none';
+ const clock=new THREE.Clock();
+ const tick=()=>{const t=clock.getElapsedTime();mx+=(tx-mx)*.05;my+=(ty-my)*.05;
+  knot.rotation.x=t*.25+my*1.2;knot.rotation.y=t*.35+mx*1.6;wire.rotation.y=-t*.08;ring.rotation.y=t*.12;
+  g.rotation.y=mx*.5;g.rotation.x=my*.3;const s=scrollY/innerHeight;g.position.z=-s*3;
+  l1.position.x=Math.sin(t*.7)*5;l2.position.y=Math.cos(t*.5)*4;R.render(S,C);
+  if(!still)requestAnimationFrame(tick)};
+ tick();
+}catch(e){cv.remove()}
+}
+</script>
+</body>
+</html>
